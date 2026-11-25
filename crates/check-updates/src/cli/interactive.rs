@@ -459,7 +459,7 @@ impl<'t> InlineSelect<'t> {
                     cursor_idx, label, ..
                 } => {
                     let is_current = *cursor_idx == self.cursor;
-                    let checkbox = self.format_checkbox(self.selected[*cursor_idx], is_current);
+                    let checkbox = self.format_checkbox(self.selected[*cursor_idx]);
                     frame.push(if is_current {
                         format!(
                             "{} {checkbox} {label}",
@@ -494,7 +494,7 @@ impl<'t> InlineSelect<'t> {
         Ok(())
     }
 
-    fn format_checkbox(&self, selected: bool, current: bool) -> String {
+    fn format_checkbox(&self, selected: bool) -> String {
         let sym = if self.colors {
             if selected { "◉" } else { "◯" }
         } else if selected {
@@ -503,18 +503,12 @@ impl<'t> InlineSelect<'t> {
             "[ ]"
         };
 
-        let mut style = Style::new();
         if selected && self.colors {
-            style = style.green();
+            sym.if_supports_color(Stream::Stderr, |text| text.green())
+                .to_string()
+        } else {
+            sym.to_string()
         }
-        if current {
-            style = style.bold();
-            if self.colors {
-                style = style.cyan();
-            }
-        }
-        sym.if_supports_color(Stream::Stderr, |text| text.style(style))
-            .to_string()
     }
 
     fn clear(&self) -> std::io::Result<()> {
