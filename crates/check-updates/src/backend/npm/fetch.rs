@@ -11,6 +11,7 @@ use crate::publish_age::PublishAge;
 use crate::{PackageVersion, Version};
 
 const MAX_CONCURRENT_FETCHES: usize = 8;
+const MAX_METADATA_MIB: usize = 128;
 
 #[derive(Deserialize)]
 struct RegistryMetadata {
@@ -98,7 +99,7 @@ impl NpmBackend {
         response = response
             .error_for_status()
             .map_err(|error| error.to_string())?;
-        let bytes = crate::backend::http::read_body(&mut response)
+        let bytes = crate::backend::http::read_body(&mut response, MAX_METADATA_MIB)
             .await
             .map_err(|error| format!("failed to read registry metadata for {name}: {error}"))?;
         serde_json::from_slice(&bytes)

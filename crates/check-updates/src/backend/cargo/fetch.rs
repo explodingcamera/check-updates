@@ -12,6 +12,7 @@ use crate::backend::http::read_body;
 use crate::publish_age::PublishAge;
 
 const MAX_CONCURRENT_FETCHES: usize = 16;
+const MAX_METADATA_MIB: usize = 32;
 
 /// The sparse registry and its reusable HTTP client.
 #[derive(Clone)]
@@ -108,7 +109,7 @@ impl Registry {
             .headers(parts.headers)
             .send()
             .await?;
-        let body = read_body(&mut response)
+        let body = read_body(&mut response, MAX_METADATA_MIB)
             .await
             .map_err(|error| CargoError::Body(format!("{}: {error}", response.url())))?;
         let mut builder = Response::builder()
