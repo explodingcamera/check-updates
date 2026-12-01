@@ -16,7 +16,7 @@ members = ["crates/*"]
 default-members = ["crates/check-updates"]
 
 [workspace.package]
-version = "0.8.0"
+version = "0.8.1"
 edition = "2024"
 rust-version = "1.98"
 repository = "https://github.com/explodingcamera/check-updates"
@@ -28,7 +28,7 @@ check-updates = { path = "crates/check-updates", version = "0.8" }
 glob = "0.3"
 granit-parser = { version = "2.2", default-features = false, features = ["std"] }
 jiff = { version = "1.0", default-features = false, features = ["std"] }
-nodejs-semver = "7.0"
+nodejs-semver = "8.0"
 owo-colors = { version = "4.4", features = ["supports-colors"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -42,7 +42,7 @@ log = "0.4"
 purl = "0.1"
 reqwest = { version = "0.13", default-features = false, features = ["http2", "rustls"] }
 semver = "1.0"
-tame-index = "0.27"
+tame-index = "0.28"
 thiserror = "2.0"
 tokio = "1.54"
 toml_edit = "0.25"
