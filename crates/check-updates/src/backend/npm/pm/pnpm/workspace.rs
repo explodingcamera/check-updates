@@ -29,10 +29,10 @@ impl PnpmWorkspace {
     pub(crate) fn parse(contents: &str) -> Result<Self, String> {
         let mut events = Parser::new_from_str(contents).filter_map(|result| match result {
             Ok((
-                Event::StreamStart
-                | Event::StreamEnd
-                | Event::DocumentStart(..)
-                | Event::DocumentEnd,
+                Event::StreamStart { .. }
+                | Event::StreamEnd { .. }
+                | Event::DocumentStart { .. }
+                | Event::DocumentEnd { .. },
                 _,
             )) => None,
             Ok((event, _)) => Some(Ok(event)),
@@ -43,7 +43,7 @@ impl PnpmWorkspace {
             ))),
         });
         match events.next().transpose()? {
-            Some(Event::MappingStart(..)) => {}
+            Some(Event::MappingStart { .. }) => {}
             None => return Ok(Self::default()),
             _ => return Err("expected a workspace mapping".into()),
         }
@@ -51,8 +51,8 @@ impl PnpmWorkspace {
         let mut settings = Self::default();
         while let Some(event) = events.next().transpose()? {
             let key = match event {
-                Event::Scalar(key, ..) => key,
-                Event::MappingEnd => {
+                Event::Scalar { value: key, .. } => key,
+                Event::MappingEnd { .. } => {
                     if events.next().transpose()?.is_some() {
                         return Err("expected a single workspace document".into());
                     }
@@ -71,7 +71,8 @@ impl PnpmWorkspace {
                 .transpose()?
                 .ok_or("missing workspace value")?;
             if key == "packages"
-                || (key == "minimumReleaseAgeExclude" && matches!(value, Event::SequenceStart(..)))
+                || (key == "minimumReleaseAgeExclude"
+                    && matches!(value, Event::SequenceStart { .. }))
             {
                 let field = if key == "packages" {
                     &mut packages
@@ -81,7 +82,7 @@ impl PnpmWorkspace {
                 if field.is_some() && key == "packages" {
                     return Err(format!("duplicate workspace {key} field"));
                 }
-                if !matches!(value, Event::SequenceStart(..)) {
+                if !matches!(value, Event::SequenceStart { .. }) {
                     return Err(format!(
                         "workspace {key} must be a sequence, not a scalar or alias"
                     ));
@@ -91,20 +92,25 @@ impl PnpmWorkspace {
                 let mut depth = 1;
                 loop {
                     match events.next().transpose()? {
-                        Some(Event::Scalar(pattern, _, _, tag))
-                            if depth == 1
-                                && tag
-                                    .as_ref()
-                                    .is_none_or(|tag| tag.is_yaml_core_schema_tag("str")) =>
+                        Some(Event::Scalar {
+                            value: pattern,
+                            tag,
+                            ..
+                        }) if depth == 1
+                            && tag
+                                .as_ref()
+                                .is_none_or(|tag| tag.is_yaml_core_schema_tag("str")) =>
                         {
                             patterns.push(pattern.into_owned());
                         }
-                        Some(Event::SequenceEnd) if depth == 1 => break,
+                        Some(Event::SequenceEnd { .. }) if depth == 1 => break,
                         Some(event) if key != "packages" => {
                             invalid = true;
                             match event {
-                                Event::MappingStart(..) | Event::SequenceStart(..) => depth += 1,
-                                Event::MappingEnd | Event::SequenceEnd => depth -= 1,
+                                Event::MappingStart { .. } | Event::SequenceStart { .. } => {
+                                    depth += 1;
+                                }
+                                Event::MappingEnd { .. } | Event::SequenceEnd { .. } => depth -= 1,
                                 _ => {}
                             }
                         }
@@ -124,14 +130,14 @@ impl PnpmWorkspace {
                     *field = Some(patterns);
                 }
             } else if (key == "minimumReleaseAge" || key == "minimumReleaseAgeIgnoreMissingTime")
-                && matches!(value, Event::Scalar(..))
+                && matches!(value, Event::Scalar { .. })
             {
                 let field = if key == "minimumReleaseAge" {
                     &mut settings.minimum_release_age
                 } else {
                     &mut settings.minimum_release_age_ignore_missing_time
                 };
-                let Event::Scalar(value, ..) = value else {
+                let Event::Scalar { value, .. } = value else {
                     return Err(format!("workspace {key} must be a scalar"));
                 };
                 *field = Some(value.into_owned());
@@ -147,12 +153,14 @@ impl PnpmWorkspace {
                 // Ignore unrelated settings, including nested catalogs and overrides.
                 let mut depth = usize::from(matches!(
                     value,
-                    Event::MappingStart(..) | Event::SequenceStart(..)
+                    Event::MappingStart { .. } | Event::SequenceStart { .. }
                 ));
                 while depth > 0 {
                     match events.next().transpose()? {
-                        Some(Event::MappingStart(..) | Event::SequenceStart(..)) => depth += 1,
-                        Some(Event::MappingEnd | Event::SequenceEnd) => depth -= 1,
+                        Some(Event::MappingStart { .. } | Event::SequenceStart { .. }) => {
+                            depth += 1
+                        }
+                        Some(Event::MappingEnd { .. } | Event::SequenceEnd { .. }) => depth -= 1,
                         Some(_) => {}
                         None => return Err("unterminated workspace setting".into()),
                     }
