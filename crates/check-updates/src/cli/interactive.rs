@@ -316,7 +316,7 @@ impl<'t> InlineSelect<'t> {
     }
 
     fn toggle_and_advance(&mut self) -> std::io::Result<()> {
-        self.selected[self.cursor] = !self.selected[self.cursor];
+        self.selected[self.cursor].toggle();
         if self.update_line_for_cursor.len() > 1 {
             self.cursor = (self.cursor + 1) % self.update_line_for_cursor.len();
         }

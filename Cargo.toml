@@ -16,9 +16,9 @@ members = ["crates/*"]
 default-members = ["crates/check-updates"]
 
 [workspace.package]
-version = "0.8.1"
+version = "0.8.2"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100"
 repository = "https://github.com/explodingcamera/check-updates"
 license = "MIT OR Apache-2.0"
 
@@ -27,7 +27,7 @@ bpaf = { version = "0.9", features = ["autocomplete", "bright-color", "derive"] 
 check-updates = { path = "crates/check-updates", version = "0.8" }
 glob = "0.3"
 granit-parser = { version = "3.1", default-features = false, features = ["std"] }
-jiff = { version = "1.1", default-features = false, features = ["std"] }
+jiff = { version = "1.2", default-features = false, features = ["std"] }
 nodejs-semver = "8.0"
 owo-colors = { version = "4.4", features = ["supports-colors"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -44,7 +44,7 @@ reqwest = { version = "0.13", default-features = false, features = ["http2", "ru
 semver = "1.0"
 tame-index = "0.28"
 thiserror = "2.0"
-tokio = "1.54"
+tokio = "1.55"
 toml_edit = "0.25"
 
 [profile.release]

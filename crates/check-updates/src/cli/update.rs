@@ -330,10 +330,7 @@ fn hyperlink(url: &str, text: &str) -> String {
 }
 
 fn normalize_repo_url(url: &str) -> String {
-    let url = url.trim();
-
-    // Strip .git suffix
-    let url = url.strip_suffix(".git").unwrap_or(url);
+    let url = url.trim().trim_suffix(".git");
 
     // Convert git@ to https://
     if let Some(rest) = url.strip_prefix("git@")
